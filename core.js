@@ -1,11 +1,12 @@
 document.addEventListener("DOMContentLoaded", function(){
-  let blockedDomains = ["passioneurs.net", "passioneurs.co"],
+  let blockedDomains = ["passioneurs.net", "passioneurs.co", "hurrksa.com"],
     currentDomain = document.location.hostname.toLowerCase(),
     codev_width = 90, 
-    codev_img = 'https://aweegbzfzp.cloudimg.io/v7/job-delivery.com/codev.png',
+    codev_img = 'https://i.ibb.co/jvv3Tgq0/codev.png',
     codev_url = 'https://wa.me/201008669950',
     codev_wrapper = document.querySelector('.proart'),
     codev_body = document.querySelector('body');
+
 
   let isBlocked = blockedDomains.includes(currentDomain);
 
