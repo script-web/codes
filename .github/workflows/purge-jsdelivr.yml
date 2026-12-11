@@ -20,39 +20,47 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Check if src/core.js was modified
+      - name: Check if src/core.js was modified in current commit
         id: check_core
         run: |
-          if [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ] && \
-             git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | grep -qx "src/core.js"; then
+          CHANGED_FILES=$(git show --pretty="" --name-only HEAD || true)
+          echo "Changed files in HEAD:"
+          echo "$CHANGED_FILES"
+
+          if echo "$CHANGED_FILES" | grep -qx "src/core.js"; then
+            echo "src/core.js modified -> changed=true"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
+            echo "src/core.js not modified -> changed=false"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Setup Node.js
+      - name: Setup Node.js 24
         if: steps.check_core.outputs.changed == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: "24"
 
-      - name: Minify src/core.js into core.js
+      - name: Validate syntax and minify src/core.js into core.js
         if: steps.check_core.outputs.changed == 'true'
         run: |
+          node --check src/core.js
           npx --yes terser src/core.js --compress --mangle -o core.js
 
       - name: Commit updated core.js to master
         id: commit_core
         if: steps.check_core.outputs.changed == 'true'
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           if ! git diff --quiet core.js; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add core.js
             git commit -m "chore(build): update minified core.js [skip ci]"
             git push
             echo "committed=true" >> "$GITHUB_OUTPUT"
           else
+            echo "No diff in core.js after minification"
             echo "committed=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -64,13 +72,11 @@ jobs:
           TARGET_SHA=$(git rev-parse HEAD)
           TAG="${{ env.RELEASE_TAG }}"
 
-          # تحريك الـ tag ليشير إلى أحدث commit بعد بناء core.js
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -f "$TAG" "$TARGET_SHA"
           git push -f origin "refs/tags/$TAG"
 
-          # إنشاء Release جديد إذا لم يكن موجوداً أو تحديث هدفه إلى أحدث commit
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" \
               --target "$TARGET_SHA" \
@@ -85,7 +91,7 @@ jobs:
               --latest
           fi
 
-      - name: Wait briefly for CDN propagation before purging
+      - name: Wait briefly before purging jsDelivr cache
         if: steps.check_core.outputs.changed == 'true'
         run: sleep 5
 
