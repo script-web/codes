@@ -1,16 +1,52 @@
-name: Purge jsDelivr Cache
+name: Minify core.js & Purge jsDelivr Cache
 
 on:
   push:
     branches:
       - master
-    paths:
-      - "core.js"
+
+permissions:
+  contents: write
 
 jobs:
-  purge:
+  build-and-purge:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check if core.js was modified
+        id: check_core
+        run: |
+          if git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | grep -qx "core.js"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js and minify core.js
+        if: steps.check_core.outputs.changed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run Terser on core.js
+        if: steps.check_core.outputs.changed == 'true'
+        run: |
+          npx --yes terser core.js --compress --mangle -o core.min.js
+          mv core.min.js core.js
+
+      - name: Commit minified core.js back to master
+        if: steps.check_core.outputs.changed == 'true'
+        run: |
+          if ! git diff --quiet core.js; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add core.js
+            git commit -m "chore: minify core.js [skip ci]"
+            git push
+          fi
+
       - name: Purge jsDelivr cache for core.js
         run: |
           set -e
