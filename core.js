@@ -8,8 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
     logoUrl: "https://i.8upload.com/image/ca542aefcc4a1aa5/codev.png",
     contactUrl: "https://wa.me/201008669950",
     brandName: "Codev",
-    headline: "Website Created by Codev",
-    contactLabel: "Mobile/WhatsApp/Telegram: ",
+    headline: "Made with passion by Codev",
+    contactLabel: "Contact via Mobile/WhatsApp/Telegram: ",
     contactValue: "+201008669950",
     developerLine: "Crafted & Engineered by Codev — Web & Mobile Solutions",
     consoleDelayMs: 1200
