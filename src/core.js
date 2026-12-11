@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const CONFIG = {
-    blockedDomains: ["passioneurs.net", "passioneurs.co", "hurrksa.com"],
+    blockedDomains: ["passioneurs.net", "hurrksa.com"],
     logoWidth: 90,
     compactLogoWidth: 70,
     compactBodyClass: "pco60",
