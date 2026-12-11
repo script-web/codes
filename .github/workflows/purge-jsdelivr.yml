@@ -3,13 +3,18 @@ name: Purge jsDelivr Cache
 on:
   push:
     branches:
-      - master 
+      - master
+    paths:
+      - "core.js"
 
 jobs:
-  purge-jsdelivr-cache:
+  purge:
     runs-on: ubuntu-latest
     steps:
-      - uses: gacts/purge-jsdelivr-cache@v1
-        with:
-          url: |
-            https://cdn.jsdelivr.net/gh/script-web/codes@latest/core.js
+      - name: Purge jsDelivr cache for core.js
+        run: |
+          set -e
+          curl -fsSL "https://purge.jsdelivr.net/gh/script-web/codes@latest/core.js"
+          echo ""
+          curl -fsSL "https://purge.jsdelivr.net/gh/script-web/codes@master/core.js"
+          echo ""
